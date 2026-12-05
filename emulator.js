@@ -7,47 +7,34 @@ if you want to check if an app can work:
 
 CHOSENDEVICE = DEVICEINFO.find(d=>d.id.startsWith("BANGLEJS3"));
 */
-var emu, emuConnectedCallback;
+var emu, emuOrigin, emuConnectedCallback;
 
 
 window.addEventListener('message', function(e) {
   // emu can be undefined when emu window closed OR refreshed.
   var event = e.data;
-  //if (typeof event!="object" || event.from!="emu") return;
-  console.log("EMU HOST MESSAGE", event);
+  if (!emu || e.source !== emu || e.origin !== emuOrigin || !event || event.from !== "emu") return;
+  const active = UART.getConnection();
+  if (!active || !active.endpoint || active.endpoint.name !== "Emulator") return;
   switch (event.type) {
     case "init":
+      if (!emuConnectedCallback) return;
       console.log("EMU frame initialised");
-      try {
-        emu.addEventListener('unload', function(e) {
-          console.log("EMU frame closed (unload handler called)");
-          if (UART.getConnection())
-            UART.getConnection().closeHandler();
-        });
-      } catch (e) {
-        // Fails if cross-origin - not sure we can detect closure?
-        console.log("Unable to emu.addEventListener('unload', ...)", e);
-      }
-      if (UART.getConnection())
-          UART.getConnection().openHandler();
-      if (emuConnectedCallback) { // actually the promise resolver for connections
-        emuConnectedCallback(UART.getConnection());
-        emuConnectedCallback = undefined;
-      }
+      active.openHandler();
+      emuConnectedCallback(active);
+      emuConnectedCallback = undefined;
       break;
     case "tx": {
       var d = event.data;
       var a = new Uint8Array(d.length);
       for (var i=0;i<d.length;i++) a[i]=d.charCodeAt(i);
-      if (UART.getConnection())
-        UART.getConnection().rxDataHandler(a.buffer);
+      active.rxDataHandler(a.buffer);
       break;
     }
     case "pagehide":
     case "unload": {
       console.log("EMU frame closed (event received)");
-      if (UART.getConnection())
-        UART.getConnection().closeHandler();
+      active.closeHandler();
       break;
     }
   }
@@ -59,7 +46,7 @@ function startEmulator() {
   function post(msg) {
     if (!emu) return;
     msg.for="emu";
-    emu.postMessage(msg,"*");
+    emu.postMessage(msg,emuOrigin);
   }
 
   UART.endpoints.push({
@@ -85,11 +72,8 @@ function startEmulator() {
       };
 
       connection.openHandler();
-      return new Promise( resolve => {
-
-        var emuDevice = CHOSENDEVICE;
-        if (!CHOSENDEVICE.id)
-          CHOSENDEVICE = DEVICEINFO.find(d=>d.id.startsWith("BANGLEJS2")); /* default */
+      return new Promise((resolve, reject) => {
+        var emuDevice = CHOSENDEVICE && CHOSENDEVICE.id ? CHOSENDEVICE : DEVICEINFO.find(d => d.id === "BANGLEJS2");
 
         var url;/* = window.location.pathname;
         if (url.includes("/"))
@@ -99,19 +83,30 @@ function startEmulator() {
         else // otherwise use online IDE
           url = "https://www.espruino.com/ide" + emuDevice.emulatorURL;
         console.log("Opening Emulator",url);
-        emuConnectedCallback = resolve;
+        emuOrigin = new URL(url).origin;
         emu = window.emu = window.open(url, "banglewindow", emuDevice.emulatorWin);
-        var inited = false;
-        // when the window is loaded, post 'init'
-        emu.addEventListener("load", function() {
-          if (!inited) post({type:"init"});
-          inited = true;
-        }, false);
-        // if load didn't fire (window was already loaded) then post init after a short delay
-        setTimeout(function() {
-          if (!inited) post({type:"init"});
-          inited = true;
-        }, 1000);
+        if (!emu) {
+          connection.close();
+          reject(new Error("Allow the emulator window to open, then try again."));
+          return;
+        }
+        // The emulator installs its message listener after loading the firmware.
+        // Its cross-origin load event isn't available to the loader.
+        const deadline = Date.now() + 45000;
+        const timer = setInterval(() => {
+          if (!emu || emu.closed || Date.now() >= deadline) {
+            clearInterval(timer);
+            emuConnectedCallback = undefined;
+            connection.close();
+            reject(new Error("The emulator did not finish starting. Please try again."));
+            return;
+          }
+          post({type:"init"});
+        }, 500);
+        emuConnectedCallback = active => {
+          clearInterval(timer);
+          resolve(active);
+        };
       });
     }
   });
@@ -124,17 +119,29 @@ function startEmulator() {
 
 // Create an emulator and factory reset it, returns promise
 function startCleanEmulator() {
-  return startOperation({name:"Start Emulator"}, () => {
-    Progress.show({title:`Starting Emulator`, sticky:true});
-    let promise;
-    if (Comms.isConnected() && UART.getConnection().device!="Emulator")
-      promise = Comms.disconnectDevice();
-    else
-      promise = Promise.resolve();
-    if (!Comms.isConnected())
-      promise = promise.then(() => startEmulator());
-    promise = promise.then(() => Comms.write("Bangle.factoryReset()\n"));
-    promise = promise.then(new Promise(resolve => setTimeout(resolve, 500)));
-    return promise;
+  let startupError;
+  return startOperation({name:"Start Emulator"}, async () => {
+    try {
+      Progress.show({title:"Starting Emulator", sticky:true});
+      if (Comms.isConnected()) {
+        if (UART.getConnection().endpoint.name !== "Emulator")
+          throw new Error("Disconnect the watch before previewing an app.");
+        await Comms.disconnectDevice();
+      }
+      await startEmulator();
+      const virtual = UART.getConnection();
+      if (!virtual || !virtual.isOpen || virtual.endpoint.name !== "Emulator")
+        throw new Error("The emulator connection was closed.");
+      await virtual.write("Bangle.factoryReset()\n");
+      await new Promise(resolve => setTimeout(resolve, 500));
+      if (!virtual.isOpen || virtual !== UART.getConnection())
+        throw new Error("The emulator connection was closed.");
+    } catch (error) {
+      startupError = error;
+      throw error;
+    }
+  }).then(() => {
+    // The operation queue displays errors but resolves them. Stop the upload too.
+    if (startupError) throw startupError;
   });
 }
