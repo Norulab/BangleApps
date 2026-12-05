@@ -78,6 +78,8 @@ var submittedUsageInfo = "";
 /* Send usage stats to servers if it has changed */
 async function sendUsageStats() {
   if (!SETTINGS.sendUsageStats) return; // not allowed!
+  const connection = Comms.getConnection();
+  if (connection && connection.endpoint && connection.endpoint.name === "Emulator") return;
   if (device.uid === undefined) return; // no data yet!
   if (!device.appsInstalled.length) return; // no installed apps or disconnected
   /* Work out what we'll send:
@@ -154,10 +156,11 @@ function setSavedDeviceId(deviceId) {
 
 // At boot, show a window to choose which type of device you have...
 window.addEventListener('load', (event) => {
-  if (window.location.search) {
-    let searchParams = new URLSearchParams(window.location.search);
-    if (searchParams.has("dev_id")) // dev_id=BANGLEJS2 for example, to stop the popup
-      setSavedDeviceId(searchParams.get("dev_id"));
+  const requestedDevice = new URLSearchParams(window.location.search).get("dev_id");
+  if (requestedDevice && DEVICEINFO.some(device => device.id === requestedDevice)) {
+    setSavedDeviceId(requestedDevice);
+    // The catalog can finish loading before the window load event.
+    filterAppsForDevice(requestedDevice);
   }
 
   // set up the device chooser dropdown
