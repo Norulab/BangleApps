@@ -1,3 +1,11 @@
+<a href="https://norulab.com/"><img src="https://norulab.com/assets/portfolio/norulab-studio.png" width="160" alt="Norulab" /></a>
+
+This is Norulab's contribution fork of [Espruino BangleApps](https://github.com/espruino/BangleApps). Méridien 0.02 supports Bangle.js 1 and 2. The [upstream contribution was merged](https://github.com/espruino/BangleApps/pull/4451), and the [official development loader lists Méridien](https://espruino.github.io/BangleApps/?id=nmeridien). See the [Norulab installation guide](https://norulab.com/en/watch-faces/#meridien-banglejs2). Physical watch testing remains to be done.
+
+[Explore Norulab's Garmin watch faces](https://norulab.com/garmin-watch-faces/).
+
+---
+
 Bangle.js App Loader (and Apps)
 ================================
 
