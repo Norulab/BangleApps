@@ -142,12 +142,12 @@ function filterAppsForDevice(deviceId) {
   refreshLibrary();
 }
 
-// Keep explicit Meridien model links independent across tabs.
-let meridienTabModel;
+// Keep explicit Norulab model links independent across tabs.
+let norulabTabModel;
 
 // If 'remember' was checked in the window below, this is the device
 function getSavedDeviceId() {
-  if (meridienTabModel) return meridienTabModel;
+  if (norulabTabModel) return norulabTabModel;
   let deviceId = localStorage.getItem("deviceId");
   if (("string"==typeof deviceId) && DEVICEINFO.find(d=>d.id == deviceId))
     return deviceId;
@@ -155,7 +155,7 @@ function getSavedDeviceId() {
 }
 
 function setSavedDeviceId(deviceId) {
-  meridienTabModel = undefined;
+  norulabTabModel = undefined;
   localStorage.setItem("deviceId", deviceId);
 }
 
@@ -163,8 +163,8 @@ function setSavedDeviceId(deviceId) {
 window.addEventListener('load', (event) => {
   const requestedDevice = new URLSearchParams(window.location.search).get("dev_id");
   if (requestedDevice && DEVICEINFO.some(device => device.id === requestedDevice)) {
-    if (new URLSearchParams(window.location.search).get("id") === "nmeridien")
-      meridienTabModel = requestedDevice;
+    if (["nmeridien", "natelier"].includes(new URLSearchParams(window.location.search).get("id")))
+      norulabTabModel = requestedDevice;
     else
       setSavedDeviceId(requestedDevice);
     // The catalog can finish loading before the window load event.
