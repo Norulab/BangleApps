@@ -126,6 +126,23 @@
           card.parentNode.insertBefore(card.content.cloneNode(true), card);
         }
       </script>
+      <template id="norulab-atelier">
+        <aside aria-label="Atelier by Norulab" style="display:flex;align-items:center;gap:12px;padding:14px 6px;clear:both">
+          <a href="https://norulab.com/en/watch-faces/" target="_blank" rel="noopener"><img src="https://norulab.com/assets/portfolio/norulab-studio.png" width="44" height="44" style="display:block;border-radius:10px" alt="Norulab watch faces" referrerpolicy="no-referrer"></a>
+          <div style="line-height:1.55">
+            <strong>Atelier by Norulab</strong><br>
+            <a href="https://norulab.com/en/watch-faces/#atelier-15" target="_blank" rel="noopener">Explore all 15 designs</a><br>
+            <a href="https://norulab.com/en/watch-faces/#watch-face-licensing" target="_blank" rel="noopener">Commission a custom watch face</a>
+          </div>
+        </aside>
+      </template>
+      <script>
+        if (location.hostname === "norulab.github.io" &&
+            new URLSearchParams(location.search).get("id") === "natelier") {
+          const card = document.getElementById("norulab-atelier");
+          card.parentNode.insertBefore(card.content.cloneNode(true), card);
+        }
+      </script>
     </div>
 
     <div class="container apploader-tab" id="myappscontainer" style="display:none">
