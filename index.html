@@ -111,12 +111,13 @@
       </div>
       <template id="norulab-meridien">
         <aside aria-label="Méridien by Norulab" style="display:flex;align-items:center;gap:12px;padding:14px 6px;clear:both">
-          <a href="https://norulab.com/en/watch-faces/" target="_blank" rel="noopener"><img src="https://norulab.com/assets/portfolio/norulab-studio.png" width="44" height="44" style="display:block;border-radius:10px" alt="Norulab watch faces" referrerpolicy="no-referrer"></a>
+          <a href="https://norulab.com/en/watch-faces/" target="_blank" rel="noopener"><img src="https://norulab.com/assets/portfolio/norulab-studio.png" width="44" height="44" style="display:block;border-radius:10px" alt="Norulab" referrerpolicy="no-referrer"></a>
           <div style="line-height:1.55">
-            <strong>Méridien by Norulab</strong><br>
-            <a href="https://norulab.com/en/watch-faces/#meridien-banglejs2" target="_blank" rel="noopener">Free Bangle.js installation guide</a><br>
+            <strong data-fr="Méridien par Norulab" data-es="Méridien de Norulab" data-ca="Méridien de Norulab">Méridien by Norulab</strong><br>
+            <a href="https://norulab.com/en/watch-faces/#meridien-banglejs2" target="_blank" rel="noopener" data-fr="Guide gratuit pour Bangle.js" data-es="Guía gratuita para Bangle.js" data-ca="Guia gratuïta per a Bangle.js">Free Bangle.js installation guide</a><br>
             <a href="https://norulab.com/en/watch-faces/#meridien-bangle-android" target="_blank" rel="noopener">Android · Gadgetbridge</a> &nbsp; <a href="https://norulab.com/en/watch-faces/#meridien-bangle-iphone" target="_blank" rel="noopener">iPhone · WebBLE</a><br>
-            <a href="https://norulab.com/garmin-watch-faces/meridien/" target="_blank" rel="noopener">Méridien for Garmin · paid edition</a>
+            <a href="https://norulab.com/garmin-watch-faces/meridien/" target="_blank" rel="noopener" data-fr="Méridien sur Garmin · édition payante" data-es="Méridien para Garmin · edición de pago" data-ca="Méridien per a Garmin · edició de pagament">Méridien for Garmin · paid edition</a><br>
+            <a href="https://norulab.com/en/watch-faces/#watch-face-licensing" target="_blank" rel="noopener" data-fr="Demander un cadran sur mesure" data-es="Encargar una esfera personalizada" data-ca="Encarregar una esfera personalitzada">Commission a custom watch face</a>
           </div>
         </aside>
       </template>
@@ -124,18 +125,32 @@
         if (location.hostname === "norulab.github.io" &&
             new URLSearchParams(location.search).get("id") === "nmeridien") {
           const card = document.getElementById("norulab-meridien");
-          card.parentNode.insertBefore(card.content.cloneNode(true), card);
+          const copy = card.content.cloneNode(true);
+          const language = (navigator.language || "en").toLowerCase().split("-")[0];
+          const lang = ["fr", "es", "ca"].includes(language) ? language : "en";
+          const aside = copy.querySelector("aside");
+          aside.lang = lang;
+          if (lang !== "en") {
+            const path = {fr:"/fr/cadrans/", es:"/es/esferas/", ca:"/ca/esferes/"}[lang];
+            const garmin = lang === "ca" ? path + "colleccio-garmin/" : "/garmin-watch-faces/" + lang + "/";
+            aside.querySelectorAll("[data-fr]").forEach(el => { el.textContent = el.dataset[lang]; });
+            aside.querySelectorAll("a").forEach(link => {
+              link.href = link.href.replace("/en/watch-faces/", path).replace("/garmin-watch-faces/", garmin);
+            });
+            aside.setAttribute("aria-label", aside.querySelector("strong").textContent);
+          }
+          card.parentNode.insertBefore(copy, card);
         }
       </script>
       <template id="norulab-atelier">
         <aside aria-label="Atelier by Norulab" style="display:flex;align-items:center;gap:12px;padding:14px 6px;clear:both">
-          <a href="https://norulab.com/en/watch-faces/" target="_blank" rel="noopener"><img src="https://norulab.com/assets/portfolio/norulab-studio.png" width="44" height="44" style="display:block;border-radius:10px" alt="Norulab watch faces" referrerpolicy="no-referrer"></a>
+          <a href="https://norulab.com/en/watch-faces/" target="_blank" rel="noopener"><img src="https://norulab.com/assets/portfolio/norulab-studio.png" width="44" height="44" style="display:block;border-radius:10px" alt="Norulab" referrerpolicy="no-referrer"></a>
           <div style="line-height:1.55">
-            <strong>Atelier by Norulab</strong><br>
-            <a href="https://norulab.com/en/watch-faces/#atelier-15" target="_blank" rel="noopener">Explore all 15 designs</a><br>
+            <strong data-fr="Atelier par Norulab" data-es="Atelier de Norulab" data-ca="Atelier de Norulab">Atelier by Norulab</strong><br>
+            <a href="https://norulab.com/en/watch-faces/#atelier-15" target="_blank" rel="noopener" data-fr="Voir les 15 cadrans" data-es="Ver las 15 esferas" data-ca="Veure les 15 esferes">Explore all 15 designs</a><br>
             <a href="https://norulab.com/en/watch-faces/#atelier-bangle-android" target="_blank" rel="noopener">Android · Gadgetbridge</a> &nbsp; <a href="https://norulab.com/en/watch-faces/#atelier-bangle-iphone" target="_blank" rel="noopener">iPhone · WebBLE</a><br>
-            <a href="https://norulab.com/en/watch-faces/#atelier-garmin" target="_blank" rel="noopener">Compare 10 paid Garmin editions</a><br>
-            <a href="https://norulab.com/en/watch-faces/#watch-face-licensing" target="_blank" rel="noopener">Commission a custom watch face</a>
+            <a href="https://norulab.com/en/watch-faces/#atelier-garmin" target="_blank" rel="noopener" data-fr="Comparer 10 éditions Garmin payantes" data-es="Comparar 10 ediciones de pago para Garmin" data-ca="Comparar 10 edicions de pagament per a Garmin">Compare 10 paid Garmin editions</a><br>
+            <a href="https://norulab.com/en/watch-faces/#watch-face-licensing" target="_blank" rel="noopener" data-fr="Demander un cadran sur mesure" data-es="Encargar una esfera personalizada" data-ca="Encarregar una esfera personalitzada">Commission a custom watch face</a>
           </div>
         </aside>
       </template>
@@ -143,7 +158,21 @@
         if (location.hostname === "norulab.github.io" &&
             new URLSearchParams(location.search).get("id") === "natelier") {
           const card = document.getElementById("norulab-atelier");
-          card.parentNode.insertBefore(card.content.cloneNode(true), card);
+          const copy = card.content.cloneNode(true);
+          const language = (navigator.language || "en").toLowerCase().split("-")[0];
+          const lang = ["fr", "es", "ca"].includes(language) ? language : "en";
+          const aside = copy.querySelector("aside");
+          aside.lang = lang;
+          if (lang !== "en") {
+            const path = {fr:"/fr/cadrans/", es:"/es/esferas/", ca:"/ca/esferes/"}[lang];
+            const garmin = lang === "ca" ? path + "colleccio-garmin/" : "/garmin-watch-faces/" + lang + "/";
+            aside.querySelectorAll("[data-fr]").forEach(el => { el.textContent = el.dataset[lang]; });
+            aside.querySelectorAll("a").forEach(link => {
+              link.href = link.href.replace("/en/watch-faces/", path).replace("/garmin-watch-faces/", garmin);
+            });
+            aside.setAttribute("aria-label", aside.querySelector("strong").textContent);
+          }
+          card.parentNode.insertBefore(copy, card);
         }
       </script>
     </div>
