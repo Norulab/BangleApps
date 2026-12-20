@@ -109,6 +109,23 @@
         <div class="panel-header"></div>
         <div class="panel-body columns"><!-- apps go here --></div>
       </div>
+      <template id="norulab-meridien">
+        <aside aria-label="Méridien by Norulab" style="display:flex;align-items:center;gap:12px;padding:14px 6px;clear:both">
+          <a href="https://norulab.com/en/watch-faces/" target="_blank" rel="noopener"><img src="https://norulab.com/assets/portfolio/norulab-studio.png" width="44" height="44" style="display:block;border-radius:10px" alt="Norulab watch faces" referrerpolicy="no-referrer"></a>
+          <div style="line-height:1.55">
+            <strong>Méridien by Norulab</strong><br>
+            <a href="https://norulab.com/en/watch-faces/#meridien-banglejs2" target="_blank" rel="noopener">Free Bangle.js installation guide</a><br>
+            <a href="https://norulab.com/garmin-watch-faces/meridien/" target="_blank" rel="noopener">Méridien for Garmin · paid edition</a>
+          </div>
+        </aside>
+      </template>
+      <script>
+        if (location.hostname === "norulab.github.io" &&
+            new URLSearchParams(location.search).get("id") === "nmeridien") {
+          const card = document.getElementById("norulab-meridien");
+          card.parentNode.insertBefore(card.content.cloneNode(true), card);
+        }
+      </script>
     </div>
 
     <div class="container apploader-tab" id="myappscontainer" style="display:none">
