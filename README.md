@@ -1,8 +1,10 @@
-<a href="https://norulab.com/"><img src="https://norulab.com/assets/portfolio/norulab-studio.png" width="160" alt="Norulab" /></a>
+<a href="https://norulab.com/en/watch-faces/"><img src="https://norulab.com/assets/portfolio/norulab-studio.png" width="160" alt="Norulab" /></a>
 
 This is Norulab's contribution fork of [Espruino BangleApps](https://github.com/espruino/BangleApps). Méridien 0.02 supports Bangle.js 1 and 2. The [upstream contribution was merged](https://github.com/espruino/BangleApps/pull/4451), and the official stable loader now offers Méridien for [Bangle.js 1](https://banglejs.com/apps/?id=nmeridien&dev_id=BANGLEJS) and [Bangle.js 2](https://banglejs.com/apps/?id=nmeridien&dev_id=BANGLEJS2). See the [Norulab installation guide](https://norulab.com/en/watch-faces/#meridien-banglejs2). Physical watch testing remains to be done.
 
 On Garmin, the [paid edition of Méridien](https://norulab.com/garmin-watch-faces/meridien/) shows a second time zone with offsets in 15-minute steps. [All Garmin watch faces](https://norulab.com/garmin-watch-faces/).
+
+[Request a custom watch face from Norulab](https://norulab.com/en/watch-faces/#watch-face-licensing).
 
 ---
 
